@@ -604,7 +604,7 @@ class NetboxDevices:
         variants=False,
         children=False,
         status="active",
-        role="fpga-dut",
+        role=None,
         agent=None,
         tag=None,
     ):
@@ -629,8 +629,10 @@ class NetboxDevices:
         if dut_bank_id:
             kwargs["cluster_id"] = dut_bank_id
 
-        kwargs["role"] = role
         kwargs["status"] = status
+        # "None"/"null"/"all"/"" from CLI or Jenkins means no role filter
+        if role and str(role).strip().lower() not in ("none", "null", "all", ""):
+            kwargs["role"] = role
         if tag:
             kwargs["tag"] = tag
 

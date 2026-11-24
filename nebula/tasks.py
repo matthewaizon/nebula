@@ -751,7 +751,7 @@ def update_config(
         "include_variants": "Include variant devices indicated on device config context",
         "include_children": "Include children devices defined on the device bays",
         "devices_status": "Select only devices with the specified device status defined in netbox",
-        "devices_role": "Select only devices with the specified device role defined in netbox",
+        "devices_role": "Optional. Select only devices with the specified device role defined in netbox. No role filter if omitted",
         "devices_tag": "Select only devices with the specified device tag defined in netbox",
         "template": "Template for config generation",
     },
@@ -768,7 +768,7 @@ def gen_config_netbox(
     include_variants=True,
     include_children=True,
     devices_status="active",
-    devices_role="fpga-dut",
+    devices_role=None,
     devices_tag=None,
     template=None,
 ):
