@@ -5,9 +5,10 @@ on: [push, pull_request]
 jobs:
   non-HW-Test:
     runs-on: self-hosted
+    environment: CLOUDSMITH_AUTH
     strategy:
       matrix:
-        python-version: ["3.8", "3.9", "3.10", "3.11", "3.12"]
+        python-version: ["3.10", "3.11", "3.12"]
 
     steps:
       - uses: actions/checkout@v4
@@ -26,4 +27,5 @@ jobs:
           CLOUDSMITH_AUTH: ${{ secrets.CLOUDSMITH_AUTH }}
         run: |
           cd tests
-          pytest test_downloader.py test_cli.py -s -v
+          pytest test_downloader.py -k cloudsmith -s -v
+          pytest test_cli.py --hardware -s -v

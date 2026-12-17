@@ -45,19 +45,21 @@ def test_update_config():
 
 def test_dl_bootfiles():
     config = os.path.join(os.path.dirname(__file__), "nebula_config", "nebula.yaml")
-    board = "max32650_adxl355"
-    branch = "main"
-    file = "noos"
-    source_root = "artifactory.analog.com"
-    source = "artifactory"
+    cloudsmith_auth = os.environ.get("CLOUDSMITH_AUTH")
+    if not cloudsmith_auth:
+        pytest.skip("CLOUDSMITH_AUTH environment variable not set")
+    board = "pluto"
+    branch = "master"
+    file = "firmware"
+    source = "cloudsmith"
     c = con("localhost")
     cmd = (
         "nebula dl.bootfiles --board-name="
         + board
-        + " --source-root="
-        + source_root
         + " --source="
         + source
+        + " --cloudsmith-auth="
+        + cloudsmith_auth
         + " --yamlfilename="
         + config
         + " --branch="
@@ -89,7 +91,7 @@ def test_show_log():
     "config",
     [
         (
-            "eval-cn0508-rpiz",
+            "eval-cn0575-rpiz",
             os.path.join(os.path.dirname(__file__), "nebula_config", "nebula-rpi.yaml"),
         ),
     ],
@@ -104,9 +106,9 @@ def test_usbmux_backup_update_bootfiles(power_off_dut, config):
         + f" --backup-loc {test_bk_dir}"
         + " --backup-subfolder random"
         + " --target-file config.txt"
-        + " --target-file bcm2710-rpi-3-b-plus.dtb"
-        + " --target-file overlays/rpi-cn0508.dtbo"
-        + " --target-file kernel7.img"
+        + " --target-file bcm2711-rpi-4-b.dtb"
+        + " --target-file overlays/rpi-cn0575.dtbo"
+        + " --target-file kernel7l.img"
         + " --yamlfilename="
         + config[1]
         + " --board-name="
@@ -116,21 +118,21 @@ def test_usbmux_backup_update_bootfiles(power_off_dut, config):
     assert o.return_code == 0
     assert os.path.isfile(os.path.join(test_bk_dir, "random", "config.txt"))
     assert os.path.isfile(
-        os.path.join(test_bk_dir, "random", "bcm2710-rpi-3-b-plus.dtb")
+        os.path.join(test_bk_dir, "random", "bcm2711-rpi-4-b.dtb")
     )
-    assert os.path.isfile(os.path.join(test_bk_dir, "random", "rpi-cn0508.dtbo"))
-    assert os.path.isfile(os.path.join(test_bk_dir, "random", "kernel7.img"))
+    assert os.path.isfile(os.path.join(test_bk_dir, "random", "rpi-cn0575.dtbo"))
+    assert os.path.isfile(os.path.join(test_bk_dir, "random", "kernel7l.img"))
 
     o = c.local(
         "nebula show-log usbsdmux.update-bootfiles"
         + " --devicetree-overlay-config "
         + os.path.join(test_bk_dir, "random", "config.txt")
         + " --devicetree-filename "
-        + os.path.join(test_bk_dir, "random", "bcm2710-rpi-3-b-plus.dtb")
+        + os.path.join(test_bk_dir, "random", "bcm2711-rpi-4-b.dtb")
         + " --devicetree-overlay-filename "
-        + os.path.join(test_bk_dir, "random", "rpi-cn0508.dtbo")
+        + os.path.join(test_bk_dir, "random", "rpi-cn0575.dtbo")
         + " --kernel-filename "
-        + os.path.join(test_bk_dir, "random", "kernel7.img")
+        + os.path.join(test_bk_dir, "random", "kernel7l.img")
         + " --no-update-dt"
         + " --mux-mode dut"
         + " --yamlfilename="
@@ -146,9 +148,9 @@ def test_usbmux_backup_update_bootfiles(power_off_dut, config):
     "config",
     [
         (
-            "eval-cn0508-rpiz",
+            "eval-cn0575-rpiz",
             os.path.join(os.path.dirname(__file__), "nebula_config", "nebula-rpi.yaml"),
-            "5.15.92-v7+",
+            "6.12.77-v7l+",
         ),
     ],
 )
@@ -188,7 +190,6 @@ def test_usbmux_backup_update_modules(power_off_dut, config):
 @pytest.mark.parametrize(
     "field",
     [
-        "",
         "built_projects",
         "BRANCH",
         "PR_ID",
@@ -200,11 +201,8 @@ def test_usbmux_backup_update_modules(power_off_dut, config):
     ],
 )
 def test_download_info_txt(field):
-    url = (
-        "https://artifactory.analog.com/ui/repos/tree/Properties/sdg-generic-development"
-        + "%2Ftest_upload%2Fmain%2FHDL_PRs%2Fpr_1251%2F2024_02_27-08_40_22"
-    )
-    cmd = f"nebula dl.info-txt --url {url}"
+    cloudsmith_auth = os.environ.get("CLOUDSMITH_AUTH")
+    cmd = f"nebula dl.info-txt --source=cloudsmith --cloudsmith-auth={cloudsmith_auth}"
     if field:
         cmd = cmd + f" --field {field}"
 

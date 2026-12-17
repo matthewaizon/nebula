@@ -348,9 +348,33 @@ def sanitize_artifactory_url(url, source="artifactory"):
         return url
 
 
-def get_info_txt(url, source="artifactory"):
+def parse_info_txt(content):
+    """Parse info.txt bytes into a dict."""
+    build_info = {"built_projects": []}
+    for line in content.decode("utf-8").split("\n"):
+        match = re.match(r"[\s-]*(.+):(.+)", line)
+        if match:
+            build_info.update({match.group(1).strip(): match.group(2).strip()})
+        else:
+            match = re.match(r"\s+-\s([-\w]+)", line)
+            if match:
+                build_info["built_projects"].append(match.group(1))
+    return build_info
+
+
+def get_info_txt(url=None, source="artifactory", cloudsmith_auth=None):
     if source == "cloudsmith":
-        return None
+        try:
+            user, token = cloudsmith_auth.split(":", 1)
+        except Exception:
+            raise Exception(
+                "Cloudsmith authentication format error, must be user:token"
+            )
+        # url is the Cloudsmith version path (optional, latest if None)
+        content = CloudsmithDownloader(user, token).download_info_txt(url)
+        with open("info.txt", "wb") as out:
+            out.write(content)
+        return parse_info_txt(content)
     elif source == "artifactory":
         art_path = ArtifactoryPath(sanitize_artifactory_url(url))
         info_txt_path = None
@@ -852,9 +876,18 @@ class downloader(utils):
         dest = "outs"
         if not os.path.isdir(dest):
             os.mkdir(dest)
-
+        arch = self._detect_rpi_arch(kernel)
+        log.info(f"Detected RPi architecture: {arch}")
         if source == "cloudsmith":
             self._get_cloudsmith_rpi_files(branch, kernel, version=version)
+            for tar_file in (
+                f"rpi_latest_boot_{arch}.tar.gz",
+                f"rpi_modules_{arch}.tar.gz",
+            ):
+                tar_file_path = os.path.join(dest, tar_file)
+                log.info("Extracting " + tar_file)
+                with tarfile.open(tar_file_path) as tf:
+                    tf.extractall(dest)
             return
 
         # download properties.txt
@@ -864,10 +897,6 @@ class downloader(utils):
             )
             url = url_template.format(source_root, branch, "")
             build_date = get_newest_folder(listFD(url))
-
-            arch = self._detect_rpi_arch(kernel)
-            log.info(f"Detected RPi architecture: {arch}")
-
             url = url_template.format(
                 source_root, branch, build_date + "/" + arch + "/version_rpi.txt"
             )
