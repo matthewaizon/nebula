@@ -23,6 +23,7 @@ class CloudsmithDownloader:
 
     BOOT_PARTITION_REPO = "sdg-boot-partition"
     LINUX_RPI_REPO = "sdg-linux-rpi"
+    TEST_BOOT_FILES_REPO = "sdg-test-boot-files"
     M2K_FIRMWARE_REPO = "m2k-fw"
     PLUTOSDR_FIRMWARE_REPO = "plutosdr-fw"
     API_BASE = "https://api.cloudsmith.io/v1/packages/adi"
@@ -297,6 +298,8 @@ class CloudsmithDownloader:
             )
         elif repo == self.LINUX_RPI_REPO:
             query = f"version:{package_version.rstrip('/')}* AND name:rpi_archives_properties.txt"
+        elif repo == self.TEST_BOOT_FILES_REPO:
+            query = f"version:{package_version.rstrip('/')}* AND name:info.txt"
         else:
             log.info(f"unknown cloudsmith repo: {repo}, using generic query")
             query = f"version:{package_version.rstrip('/')}* "
@@ -621,3 +624,39 @@ class CloudsmithDownloader:
 
         os.makedirs("outs", exist_ok=True)
         self._download_file(url, os.path.join("outs", fw_filename))
+
+    def download_info_txt(self, version=None):
+        """Download info.txt of a test boot files build from Cloudsmith.
+
+        :param version: Version path of the build, e.g.
+            ``"test_boot_files/main/HDL_latest_commit/2026_07_14-07_34_01"``.
+            When omitted, the newest build under
+            ``test_boot_files/main/HDL_latest_commit/`` is used.
+        :type version: str or None
+        :returns: Raw bytes of info.txt.
+        :rtype: bytes
+        :raises Exception: If info.txt is not found.
+        """
+        log.info("Getting info.txt from Cloudsmith")
+
+        if version:
+            version_prefix = version.rstrip("/")
+        else:
+            version_prefix = self._get_latest_version_prefix(
+                "test_boot_files/main/HDL_latest_commit/",
+                self.TEST_BOOT_FILES_REPO,
+            )
+
+        query = f"version:{version_prefix}/* AND name:info.txt"
+        _, filtered = self._query_and_filter(
+            query,
+            self.TEST_BOOT_FILES_REPO,
+            label="info_txt",
+            expected_filenames={"info.txt"},
+        )
+        if not filtered:
+            raise Exception(f"Missing info.txt for {version_prefix}")
+
+        self._download_and_verify(filtered[0], "info.txt")
+        with open(os.path.join("outs", "info.txt"), "rb") as f:
+            return f.read()

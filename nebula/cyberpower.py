@@ -16,7 +16,7 @@ else:
     from pysnmp.entity.engine import SnmpEngine
     from pysnmp.hlapi.v1arch import CommunityData
     from pysnmp.hlapi.v1arch.asyncio.transport import UdpTransportTarget
-    from pysnmp.hlapi.v3arch.asyncio.cmdgen import setCmd
+    from pysnmp.hlapi.v3arch.asyncio.cmdgen import set_cmd
     from pysnmp.hlapi.v3arch.asyncio.context import ContextData
     from pysnmp.proto.api.v2c import Integer32
     from pysnmp.smi.rfc1902 import ObjectIdentity, ObjectType

@@ -348,9 +348,33 @@ def sanitize_artifactory_url(url, source="artifactory"):
         return url
 
 
-def get_info_txt(url, source="artifactory"):
+def parse_info_txt(content):
+    """Parse info.txt bytes into a dict."""
+    build_info = {"built_projects": []}
+    for line in content.decode("utf-8").split("\n"):
+        match = re.match(r"[\s-]*(.+):(.+)", line)
+        if match:
+            build_info.update({match.group(1).strip(): match.group(2).strip()})
+        else:
+            match = re.match(r"\s+-\s([-\w]+)", line)
+            if match:
+                build_info["built_projects"].append(match.group(1))
+    return build_info
+
+
+def get_info_txt(url=None, source="artifactory", cloudsmith_auth=None):
     if source == "cloudsmith":
-        return None
+        try:
+            user, token = cloudsmith_auth.split(":", 1)
+        except Exception:
+            raise Exception(
+                "Cloudsmith authentication format error, must be user:token"
+            )
+        # url is the Cloudsmith version path (optional, latest if None)
+        content = CloudsmithDownloader(user, token).download_info_txt(url)
+        with open("info.txt", "wb") as out:
+            out.write(content)
+        return parse_info_txt(content)
     elif source == "artifactory":
         art_path = ArtifactoryPath(sanitize_artifactory_url(url))
         info_txt_path = None

@@ -539,18 +539,23 @@ def download_generate_bootbin_map_file(
         "field": "Field to show. Will show all if None."
         + " Available: built_projects, BRANCH,PR_ID,TIMESTAMP,DIRECTION,Triggered by, COMMIT SHA, COMMIT_DATE",
         "csv": "Print to console as csv",
+        "source": "artifactory or cloudsmith. Default: artifactory",
+        "cloudsmith_auth": "cloudsmith authentication format: username:token",
     },
 )
 def download_info_txt(
     c,
-    url,
+    url=None,
     field=None,
     csv=True,
+    source="artifactory",
+    cloudsmith_auth=None,
 ):
-    """Download info.txt and print value to console"""
+    """Download info.txt and print value to console.
+    For cloudsmith, url is the version path (latest if omitted)."""
     from nebula.downloader import get_info_txt
 
-    build_info = get_info_txt(url)
+    build_info = get_info_txt(url, source=source, cloudsmith_auth=cloudsmith_auth)
     to_show = build_info
     if field:
         if field in build_info.keys():
