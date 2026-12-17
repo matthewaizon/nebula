@@ -91,7 +91,7 @@ def test_show_log():
     "config",
     [
         (
-            "eval-cn0508-rpiz",
+            "eval-cn0575-rpiz",
             os.path.join(os.path.dirname(__file__), "nebula_config", "nebula-rpi.yaml"),
         ),
     ],
@@ -148,9 +148,9 @@ def test_usbmux_backup_update_bootfiles(power_off_dut, config):
     "config",
     [
         (
-            "eval-cn0508-rpiz",
+            "eval-cn0575-rpiz",
             os.path.join(os.path.dirname(__file__), "nebula_config", "nebula-rpi.yaml"),
-            "5.15.92-v7+",
+            "6.12.77-v7l+",
         ),
     ],
 )
