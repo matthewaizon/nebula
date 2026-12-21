@@ -91,7 +91,7 @@ def test_show_log():
     "param",
     [
         {
-            "board": "eval-cn0575-rpiz",
+            "board": "eval-cn0511-rpiz",
             "config": os.path.join(
                 os.path.dirname(__file__), "nebula_config", "nebula-rpi.yaml"
             ),
@@ -120,7 +120,7 @@ def test_usbmux_backup_update_bootfiles(power_off_dut, param):
     assert o.return_code == 0
     assert os.path.isfile(os.path.join(test_bk_dir, "random", "config.txt"))
     assert os.path.isfile(os.path.join(test_bk_dir, "random", "bcm2711-rpi-4-b.dtb"))
-    assert os.path.isfile(os.path.join(test_bk_dir, "random", "rpi-cn0575.dtbo"))
+    assert os.path.isfile(os.path.join(test_bk_dir, "random", "rpi-cn0511.dtbo"))
     assert os.path.isfile(os.path.join(test_bk_dir, "random", "kernel7l.img"))
 
     o = c.local(
@@ -130,7 +130,7 @@ def test_usbmux_backup_update_bootfiles(power_off_dut, param):
         + " --devicetree-filename "
         + os.path.join(test_bk_dir, "random", "bcm2711-rpi-4-b.dtb")
         + " --devicetree-overlay-filename "
-        + os.path.join(test_bk_dir, "random", "rpi-cn0575.dtbo")
+        + os.path.join(test_bk_dir, "random", "rpi-cn0511.dtbo")
         + " --kernel-filename "
         + os.path.join(test_bk_dir, "random", "kernel7l.img")
         + " --no-update-dt"
@@ -148,7 +148,7 @@ def test_usbmux_backup_update_bootfiles(power_off_dut, param):
     "param",
     [
         {
-            "board": "eval-cn0575-rpiz",
+            "board": "eval-cn0511-rpiz",
             "config": os.path.join(
                 os.path.dirname(__file__), "nebula_config", "nebula-rpi.yaml"
             ),
