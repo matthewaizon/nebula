@@ -186,7 +186,6 @@ def test_usbmux_backup_update_modules(power_off_dut, config):
     assert o.return_code == 0
 
 
-@pytest.mark.hardware
 @pytest.mark.parametrize(
     "field",
     [
