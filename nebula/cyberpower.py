@@ -10,7 +10,7 @@ if Version(__pysnmp_version__) < Version("7.0.0"):
         ObjectType,
         SnmpEngine,
         UdpTransportTarget,
-        setCmd,
+        set_cmd,
     )
 else:
     from pysnmp.entity.engine import SnmpEngine
@@ -70,7 +70,7 @@ class CyberPowerPdu(object):
             target_state = on
 
         errorIndication, errorStatus, errorIndex, varBinds = next(
-            setCmd(
+            set_cmd(
                 SnmpEngine(),
                 CommunityData("private"),
                 UdpTransportTarget((self.host, 161)),
