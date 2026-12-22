@@ -70,7 +70,7 @@ class CyberPowerPdu(object):
             target_state = on
 
         errorIndication, errorStatus, errorIndex, varBinds = next(
-            setCmd(
+            set_cmd(
                 SnmpEngine(),
                 CommunityData("private"),
                 UdpTransportTarget((self.host, 161)),
