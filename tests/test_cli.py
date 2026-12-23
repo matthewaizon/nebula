@@ -85,18 +85,20 @@ def test_show_log():
     s = "INFO"
     assert s in o.stderr
 
-
+# NO RUNNERS AVAILABLE WITH HARDWARE
 # @pytest.mark.hardware
 # @pytest.mark.parametrize(
-#     "config",
+#     "param",
 #     [
-#         (
-#             "eval-cn0508-rpiz",
-#             os.path.join(os.path.dirname(__file__), "nebula_config", "nebula-rpi.yaml"),
-#         ),
+#         {
+#             "board": "eval-cn0511-rpiz",
+#             "config": os.path.join(
+#                 os.path.dirname(__file__), "nebula_config", "nebula-rpi.yaml"
+#             ),
+#         },
 #     ],
 # )
-# def test_usbmux_backup_update_bootfiles(power_off_dut, config):
+# def test_usbmux_backup_update_bootfiles(power_off_dut, param):
 #     test_dir = os.path.dirname(__file__)
 #     test_bk_dir = os.path.join(test_dir, "test-backup")
 
@@ -106,58 +108,58 @@ def test_show_log():
 #         + f" --backup-loc {test_bk_dir}"
 #         + " --backup-subfolder random"
 #         + " --target-file config.txt"
-#         + " --target-file bcm2710-rpi-3-b-plus.dtb"
-#         + " --target-file overlays/rpi-cn0508.dtbo"
-#         + " --target-file kernel7.img"
+#         + " --target-file bcm2711-rpi-4-b.dtb"
+#         + " --target-file overlays/rpi-cn0575.dtbo"
+#         + " --target-file kernel7l.img"
 #         + " --yamlfilename="
-#         + config[1]
+#         + param["config"]
 #         + " --board-name="
-#         + config[0]
+#         + param["board"]
 #     )
 
 #     assert o.return_code == 0
 #     assert os.path.isfile(os.path.join(test_bk_dir, "random", "config.txt"))
-#     assert os.path.isfile(
-#         os.path.join(test_bk_dir, "random", "bcm2710-rpi-3-b-plus.dtb")
-#     )
-#     assert os.path.isfile(os.path.join(test_bk_dir, "random", "rpi-cn0508.dtbo"))
-#     assert os.path.isfile(os.path.join(test_bk_dir, "random", "kernel7.img"))
+#     assert os.path.isfile(os.path.join(test_bk_dir, "random", "bcm2711-rpi-4-b.dtb"))
+#     assert os.path.isfile(os.path.join(test_bk_dir, "random", "rpi-cn0511.dtbo"))
+#     assert os.path.isfile(os.path.join(test_bk_dir, "random", "kernel7l.img"))
 
 #     o = c.local(
 #         "nebula show-log usbsdmux.update-bootfiles"
 #         + " --devicetree-overlay-config "
 #         + os.path.join(test_bk_dir, "random", "config.txt")
 #         + " --devicetree-filename "
-#         + os.path.join(test_bk_dir, "random", "bcm2710-rpi-3-b-plus.dtb")
+#         + os.path.join(test_bk_dir, "random", "bcm2711-rpi-4-b.dtb")
 #         + " --devicetree-overlay-filename "
-#         + os.path.join(test_bk_dir, "random", "rpi-cn0508.dtbo")
+#         + os.path.join(test_bk_dir, "random", "rpi-cn0511.dtbo")
 #         + " --kernel-filename "
-#         + os.path.join(test_bk_dir, "random", "kernel7.img")
+#         + os.path.join(test_bk_dir, "random", "kernel7l.img")
 #         + " --no-update-dt"
 #         + " --mux-mode dut"
 #         + " --yamlfilename="
-#         + config[1]
+#         + param["config"]
 #         + " --board-name="
-#         + config[0]
+#         + param["board"]
 #     )
 #     assert o.return_code == 0
 
 
 # @pytest.mark.hardware
 # @pytest.mark.parametrize(
-#     "config",
+#     "param",
 #     [
-#         (
-#             "eval-cn0508-rpiz",
-#             os.path.join(os.path.dirname(__file__), "nebula_config", "nebula-rpi.yaml"),
-#             "5.15.92-v7+",
-#         ),
+#         {
+#             "board": "eval-cn0511-rpiz",
+#             "config": os.path.join(
+#                 os.path.dirname(__file__), "nebula_config", "nebula-rpi.yaml"
+#             ),
+#             "kernel_version": "6.12.77-v7l+",
+#         },
 #     ],
 # )
-# def test_usbmux_backup_update_modules(power_off_dut, config):
+# def test_usbmux_backup_update_modules(power_off_dut, param):
 #     test_dir = os.path.dirname(__file__)
 #     test_bk_dir = os.path.join(test_dir, "test-backup")
-#     modules_path = os.path.join("lib", "modules", config[2])
+#     modules_path = os.path.join("lib", "modules", param["kernel_version"])
 
 #     c = con("localhost")
 #     o = c.local(
@@ -167,26 +169,25 @@ def test_show_log():
 #         + " --backup-subfolder random"
 #         + f" --target-file {modules_path}"
 #         + " --yamlfilename="
-#         + config[1]
+#         + param["config"]
 #         + " --board-name="
-#         + config[0]
+#         + param["board"]
 #     )
 #     assert o.return_code == 0
-#     assert os.path.isdir(os.path.join(test_bk_dir, "random", config[2]))
+#     assert os.path.isdir(os.path.join(test_bk_dir, "random", param["kernel_version"]))
 #     o = c.local(
 #         "nebula show-log usbsdmux.update-modules"
 #         + " --module-loc "
-#         + os.path.join(test_bk_dir, "random", config[2])
+#         + os.path.join(test_bk_dir, "random", param["kernel_version"])
 #         + " --mux-mode off"
 #         + " --yamlfilename="
-#         + config[1]
+#         + param["config"]
 #         + " --board-name="
-#         + config[0]
+#         + "eval-cn0511-rpiz"
 #     )
 #     assert o.return_code == 0
 
 
-@pytest.mark.hardware
 @pytest.mark.parametrize(
     "field",
     [
