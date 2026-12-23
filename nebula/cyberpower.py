@@ -69,15 +69,17 @@ class CyberPowerPdu(object):
         else:
             target_state = on
 
-        errorIndication, errorStatus, errorIndex, varBinds = next(
-            setCmd(
-                SnmpEngine(),
-                CommunityData("private"),
-                UdpTransportTarget((self.host, 161)),
-                ContextData(),
-                ObjectType(oid, Integer32(self.outlet_state_oids[target_state])),
-            )
+        result = setCmd(
+            SnmpEngine(),
+            CommunityData("private"),
+            UdpTransportTarget((self.host, 161)),
+            ContextData(),
+            ObjectType(oid, Integer32(self.outlet_state_oids[target_state])),
         )
+        # pysnmp < 6.1 returns a generator, newer versions return a tuple
+        if not isinstance(result, tuple):
+            result = next(result)
+        errorIndication, errorStatus, errorIndex, varBinds = result
 
         if errorIndication:
             raise CyberPowerPduException(errorIndication)
